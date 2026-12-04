@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import Icon, { type IconName } from './Icon.tsx'
 
 type Tab = { to: string; label: string; icon: IconName }
@@ -13,13 +13,16 @@ const RIGHT: Tab[] = [
   { to: '/profile', label: 'Profile', icon: 'profile' },
 ]
 
-function renderTab({ to, label, icon }: Tab) {
+function renderTab({ to, label, icon }: Tab, pathname: string) {
+  // Goal setup lives under the Quests tab
+  const alsoActive = to === '/' && pathname === '/goals'
+
   return (
     <NavLink
       key={to}
       to={to}
       end={to === '/'}
-      className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}
+      className={({ isActive }) => (isActive || alsoActive ? 'nav-item active' : 'nav-item')}
     >
       <Icon name={icon} />
       {label}
@@ -28,13 +31,15 @@ function renderTab({ to, label, icon }: Tab) {
 }
 
 function BottomNav({ onQuickLog }: { onQuickLog: () => void }) {
+  const { pathname } = useLocation()
+
   return (
     <nav className="nav" aria-label="Main">
-      {LEFT.map(renderTab)}
+      {LEFT.map((tab) => renderTab(tab, pathname))}
       <button type="button" className="nav-plus" aria-label="Quick log" onClick={onQuickLog}>
         <Icon name="plus" />
       </button>
-      {RIGHT.map(renderTab)}
+      {RIGHT.map((tab) => renderTab(tab, pathname))}
     </nav>
   )
 }

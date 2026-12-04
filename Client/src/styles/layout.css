@@ -133,11 +133,6 @@ body,
   border-bottom: 1px solid #222a5280;
 }
 
-.sheet-item:disabled {
-  color: var(--muted);
-  cursor: default;
-}
-
 @media (max-width: 700px) {
   .phone {
     width: 100%;

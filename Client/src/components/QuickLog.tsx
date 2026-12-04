@@ -1,13 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 
-// Entries without a destination are not built yet
-const ACTIONS: { label: string; to?: string }[] = [
-  { label: 'Food', to: '/food' },
-  { label: 'Workout set', to: '/workout' },
-  { label: 'Workout note', to: '/workout' },
-  { label: 'Body weight' },
-  { label: 'Water' },
+const ACTIONS = [
+  { label: 'Food', to: '/food/add' },
+  { label: 'Workout', to: '/workout' },
 ]
 
 function QuickLog({ onClose }: { onClose: () => void }) {
@@ -27,19 +23,12 @@ function QuickLog({ onClose }: { onClose: () => void }) {
       <div className="backdrop" onClick={onClose} />
       <div className="sheet">
         <h3 id="quick-log-title">Quick log</h3>
-        {ACTIONS.map(({ label, to }) =>
-          to ? (
-            <Link key={label} to={to} className="sheet-item" onClick={onClose}>
-              {label}
-              <span className="muted">›</span>
-            </Link>
-          ) : (
-            <button key={label} type="button" className="sheet-item" disabled>
-              {label}
-              <span>Coming soon</span>
-            </button>
-          ),
-        )}
+        {ACTIONS.map(({ label, to }) => (
+          <Link key={label} to={to} className="sheet-item" onClick={onClose}>
+            {label}
+            <span className="muted">›</span>
+          </Link>
+        ))}
         <button ref={closeButton} type="button" className="btn wide" onClick={onClose}>
           Close
         </button>

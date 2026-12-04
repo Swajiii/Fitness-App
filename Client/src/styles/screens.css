@@ -1,0 +1,311 @@
+/* Pieces used by the screens */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.block {
+  display: block;
+}
+
+.block.between {
+  display: flex;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.screen .header h1,
+.screen .hero h1 {
+  margin: 0;
+}
+
+.hero {
+  margin-bottom: 14px;
+}
+
+.section {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 8px 0;
+}
+
+.figure,
+.xp {
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.xp {
+  color: var(--purple);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.step {
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+  color: var(--blue);
+}
+
+.step:disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.btn.primary {
+  background: var(--grad);
+  border: 0;
+}
+
+.rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 64px;
+  font: 700 32px var(--display);
+  text-shadow: 0 0 12px #fff8;
+  background: var(--grad);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.bar {
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: #222a52;
+  border-radius: 4px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--grad);
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.chip {
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--ink);
+  background: #2a2470;
+  border-color: var(--purple);
+}
+
+.tag {
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.tag.custom {
+  color: var(--purple);
+}
+
+.tag.warn {
+  color: var(--warn);
+}
+
+.win.caution {
+  border-color: #7a5a1c;
+}
+
+.win.caution p {
+  margin: 6px 0;
+}
+
+.win.locked {
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 0;
+  text-align: left;
+  border-bottom: 1px solid #222a5280;
+}
+
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--blue);
+  transform: rotate(45deg) scale(0.82);
+}
+
+.check b {
+  transform: rotate(-45deg);
+}
+
+.quest.done .check {
+  background: var(--grad);
+  border-color: transparent;
+  box-shadow: 0 0 12px #7b5cff;
+}
+
+.quest.done .quest-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: #090d1f;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.rings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 4px;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), #222a52 0);
+  border-radius: 50%;
+}
+
+.ring > span {
+  display: grid;
+  place-content: center;
+  width: 76px;
+  height: 76px;
+  background: var(--surface);
+  border-radius: 50%;
+}
+
+.ring b {
+  display: block;
+  font: 700 20px var(--display);
+}
+
+.ring small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.meter {
+  margin-top: 10px;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.overlay.center {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.moment {
+  width: 100%;
+  margin: 0;
+  padding: 26px 18px;
+  text-align: center;
+  box-shadow: 0 0 50px #6f4dff88;
+  animation: pop 0.35s ease-out;
+}
+
+.moment h2 {
+  margin: 6px 0;
+  font-size: 28px;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0.3;
+    transform: scaleY(0.1);
+  }
+}
+
+.toast {
+  position: absolute;
+  right: 16px;
+  bottom: 88px;
+  left: 16px;
+  z-index: 6;
+  padding: 10px 14px;
+  background: var(--raised);
+  border: 1px solid var(--blue);
+}
