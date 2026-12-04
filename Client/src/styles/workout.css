@@ -1,0 +1,172 @@
+/* Workout and profile screens */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pair > .win {
+  margin: 0;
+}
+
+.screen form .pair {
+  margin-top: 10px;
+}
+
+.right {
+  text-align: right;
+}
+
+.big {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.timer {
+  color: var(--blue);
+}
+
+.tag.good {
+  color: var(--good);
+}
+
+.caution-text {
+  color: var(--warn);
+}
+
+textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 10px;
+  line-height: 1.7;
+  resize: vertical;
+  background: #090d1f;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+button.item:last-child,
+.win > .item:last-child {
+  border-bottom: 0;
+}
+
+.sets {
+  display: grid;
+  grid-template-columns: 30px 1fr 1fr 40px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.sets input {
+  padding: 7px;
+  text-align: center;
+}
+
+.tick {
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.tick[aria-pressed='true'] {
+  background: var(--grad);
+  border: 0;
+}
+
+.chart {
+  position: relative;
+  margin-top: 8px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.chart .grid {
+  stroke: var(--line);
+}
+
+.chart .series {
+  fill: none;
+  stroke: var(--protein);
+  stroke-width: 2;
+}
+
+.chart .mark {
+  fill: var(--protein);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.chart .hit {
+  fill: transparent;
+}
+
+.tip {
+  position: absolute;
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  transform: translate(-50%, -130%);
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 42px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.stat .bar {
+  margin: 0;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.calendar span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 11px;
+  color: var(--muted);
+  background: #1a2146;
+  border-radius: 3px;
+}
+
+.calendar .hit {
+  color: #fff;
+  background: #4b3bc0;
+}
+
+.calendar .rest {
+  background: transparent;
+  border: 1px dashed var(--blue);
+}
+
+.calendar .miss {
+  color: var(--warn);
+  border: 1px solid var(--warn);
+}
+
+.calendar .today {
+  outline: 2px solid var(--ink);
+}

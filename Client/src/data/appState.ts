@@ -23,6 +23,7 @@ export type AppState = {
   completeRecovery: () => void
 
   moment: Moment | null
+  showMoment: (moment: Moment) => void
   closeMoment: () => void
   toast: string
   showToast: (message: string) => void

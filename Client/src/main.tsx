@@ -6,12 +6,16 @@ import './styles/layout.css'
 import './styles/screens.css'
 import App from './App.tsx'
 import AppStateProvider from './data/AppStateProvider.tsx'
+import WorkoutProvider from './data/WorkoutProvider.tsx'
+import './styles/workout.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AppStateProvider>
-        <App />
+        <WorkoutProvider>
+          <App />
+        </WorkoutProvider>
       </AppStateProvider>
     </BrowserRouter>
   </StrictMode>,

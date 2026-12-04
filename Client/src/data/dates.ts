@@ -18,8 +18,11 @@ export function shiftDate(key: string, days: number) {
   return toDateKey(date)
 }
 
+export const shortDate = (key: string) =>
+  fromKey(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
 export function dateLabel(key: string) {
-  const text = fromKey(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const text = shortDate(key)
   return key === todayKey() ? `Today, ${text}` : text
 }
 

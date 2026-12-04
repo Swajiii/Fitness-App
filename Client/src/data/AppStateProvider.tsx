@@ -83,6 +83,7 @@ function AppStateProvider({ children }: { children: ReactNode }) {
       setMoment({ kicker: 'Recovery complete', title: 'Streak restored', text: `You are back to ${progress.streak} days.` })
     },
     moment,
+    showMoment: setMoment,
     closeMoment,
     toast,
     showToast: setToast,
