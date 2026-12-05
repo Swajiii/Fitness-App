@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import ProgressBar from '../components/ProgressBar.tsx'
 import { useAppState } from '../data/appState.ts'
 import { shiftDate, shortDate, todayKey } from '../data/dates.ts'
+import { planFor, REST, splitPreset, WEEKDAYS, WEIGHT_GOALS } from '../data/plan.ts'
 import { rankFor, xpForLevel } from '../data/progression.ts'
 import { SAMPLE_PROFILE } from '../data/sampleProfile.ts'
 
@@ -10,15 +11,15 @@ const LOCKED = [
   { title: 'Friends', text: 'Compare lifts by strength to body weight.' },
 ]
 
-function dayStatus(ago: number) {
+function dayStatus(ago: number, plan: string) {
   if (ago === 0) return { className: 'today', text: 'today' }
-  if (ago === SAMPLE_PROFILE.missedDaysAgo) return { className: 'miss', text: 'missed' }
-  if (SAMPLE_PROFILE.restDaysAgo.includes(ago)) return { className: 'rest', text: 'rest day' }
+  if (SAMPLE_PROFILE.missedDaysAgo.includes(ago)) return { className: 'miss', text: 'missed' }
+  if (plan === REST) return { className: 'rest', text: 'rest day' }
   return { className: 'hit', text: 'done' }
 }
 
 function Profile() {
-  const { progress } = useAppState()
+  const { progress, split, weightGoal } = useAppState()
   const rank = rankFor(progress.level)
   const days = Array.from({ length: 28 }, (_, i) => 27 - i)
 
@@ -51,12 +52,25 @@ function Profile() {
       </div>
 
       <div className="win">
+        <div className="between">
+          <h3>Training plan</h3>
+          <Link to="/profile/plan" className="link">Edit ›</Link>
+        </div>
+        <div className="between"><span className="muted">Split</span><span>{splitPreset(split)?.label ?? 'Custom split'}</span></div>
+        <div className="between"><span className="muted">Goal</span><span>{WEIGHT_GOALS.find((g) => g.value === weightGoal)!.label}</span></div>
+        <div className="between">
+          <span className="muted">Rest days</span>
+          <span>{WEEKDAYS.filter((_, i) => split[i] === REST).map((d) => d.slice(0, 3)).join(', ') || 'None'}</span>
+        </div>
+      </div>
+
+      <div className="win">
         <h3>Last 4 weeks</h3>
         <p className="small muted">Filled: done · Dashed: rest · Gold: missed</p>
         <div className="calendar">
           {days.map((ago) => {
             const date = shiftDate(todayKey(), -ago)
-            const status = dayStatus(ago)
+            const status = dayStatus(ago, planFor(split, date))
             return (
               <span key={ago} className={status.className} role="img" aria-label={`${shortDate(date)}: ${status.text}`}>
                 {Number(date.slice(-2))}

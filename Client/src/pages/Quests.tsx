@@ -1,27 +1,28 @@
 import { Link } from 'react-router-dom'
-import Chips from '../components/Chips.tsx'
 import ProgressBar from '../components/ProgressBar.tsx'
 import { useAppState } from '../data/appState.ts'
-import { todayKey } from '../data/dates.ts'
+import { shiftDate, todayKey } from '../data/dates.ts'
 import { formatNumber, totalOf } from '../data/nutrition.ts'
+import { dayLabel, planFor, REST, WEIGHT_GOALS } from '../data/plan.ts'
 import { nextRank, rankFor, xpForLevel } from '../data/progression.ts'
-import { GOALS } from '../data/sampleData.ts'
+import type { Quest } from '../data/types.ts'
 
-const DAY_TYPES = [
-  { value: 'train', label: 'Training day' },
-  { value: 'rest', label: 'Rest day' },
-  { value: 'missed', label: 'After a miss' },
-] as const
+const SOURCES: Record<Quest['source'], { label: string; className: string }> = {
+  system: { label: 'System', className: 'tag' },
+  custom: { label: 'Custom', className: 'tag custom' },
+  penalty: { label: 'Penalty', className: 'tag warn' },
+}
 
 function Quests() {
-  const { progress, activeQuests, entries, dayType, setDayType, toggleQuest, completeRecovery } = useAppState()
-  const rest = dayType === 'rest'
-  const missed = dayType === 'missed'
-  const quests = activeQuests.filter((q) => !(rest && q.stat === 'STR'))
-  const done = quests.filter((q) => q.done).length
+  const { progress, activeQuests, missed, entries, goals, split, weightGoal, todayPlan, toggleQuest } = useAppState()
+  const rest = todayPlan === REST
+  const done = activeQuests.filter((q) => q.done).length
+  const owesPenalty = activeQuests.some((q) => q.source === 'penalty' && !q.done)
   const rank = rankFor(progress.level)
   const upcoming = nextRank(progress.level)
   const eaten = totalOf(entries.filter((e) => e.date === todayKey()), 'calories')
+  const tomorrow = planFor(split, shiftDate(todayKey(), 1))
+  const goalLabel = WEIGHT_GOALS.find((g) => g.value === weightGoal)!.label
 
   return (
     <>
@@ -30,7 +31,7 @@ function Quests() {
         <div className="grow">
           <div className="between">
             <h1>Level {progress.level}</h1>
-            <span className={missed ? 'tag warn' : 'tag'}>{missed ? 'Streak broken' : `${progress.streak} day streak`}</span>
+            <span className={owesPenalty ? 'tag warn' : 'tag'}>{owesPenalty ? 'Streak at risk' : `${progress.streak} day streak`}</span>
           </div>
           <div className="between small muted">
             <span>{formatNumber(progress.xp)} / {formatNumber(xpForLevel(progress.level))} XP</span>
@@ -40,46 +41,46 @@ function Quests() {
         </div>
       </div>
 
-      <div className="small muted">Preview a type of day (sample control)</div>
-      <Chips label="Preview a type of day" options={DAY_TYPES} value={dayType} onChange={setDayType} />
+      <Link to="/profile/plan" className="win block between">
+        <span>
+          Today: <b>{dayLabel(todayPlan)}</b>
+          <br />
+          <span className="small muted">{goalLabel} · Tomorrow: {dayLabel(tomorrow)}</span>
+        </span>
+        <span className="link">Plan ›</span>
+      </Link>
 
-      {missed && (
+      {owesPenalty && (
         <div className="win caution">
-          <div className="between">
-            <h3>Recovery quest</h3>
-            <span className="tag warn">Optional</span>
-          </div>
+          <h3>Penalty quest</h3>
           <p className="small muted">
-            Yesterday's quests were missed. Finish this today to restore your {progress.streak} day streak. Your level and
-            rank are safe either way.
+            Missed yesterday: {missed.join(', ')}. Finish the penalty quest today to keep your {progress.streak} day streak.
           </p>
-          <p>Walk 20 minutes and log every meal</p>
-          <button type="button" className="btn primary wide" onClick={completeRecovery}>Complete recovery quest</button>
         </div>
       )}
       {rest && (
         <div className="win">
           <h3>Rest day</h3>
-          <p className="small muted">No workout quest today. Your streak stays intact.</p>
+          <p className="small muted">Your split has no workout today.</p>
         </div>
       )}
 
       <div className="win sys">
         <div className="between">
           <h3>Daily quests</h3>
-          <span className="small muted">{done} of {quests.length} done</span>
+          <span className="small muted">{done} of {activeQuests.length} done</span>
         </div>
-        {quests.length === 0 && <p className="muted empty">No quests yet. Add one in Manage goals.</p>}
-        {quests.map((q) => (
+        {activeQuests.length === 0 && <p className="muted empty">No quests yet. Add one in Manage goals.</p>}
+        {activeQuests.map((q) => (
           <button key={q.id} type="button" className={q.done ? 'item quest done' : 'item quest'} aria-pressed={q.done} onClick={() => toggleQuest(q.id)}>
             <span className="check"><b>{q.done ? '✓' : ''}</b></span>
             <span className="grow">
               <span className="quest-name">{q.name}</span>
               <br />
-              <span className={q.source === 'custom' ? 'tag custom' : 'tag'}>{q.source === 'custom' ? 'Custom' : 'System'}</span>{' '}
+              <span className={SOURCES[q.source].className}>{SOURCES[q.source].label}</span>{' '}
               <span className="small muted">{q.stat}</span>
             </span>
-            <span className="xp">+{q.xp} XP</span>
+            {q.xp > 0 && <span className="xp">+{q.xp} XP</span>}
           </button>
         ))}
         <Link to="/goals" className="btn wide">Manage goals</Link>
@@ -89,12 +90,12 @@ function Quests() {
       <Link to="/food" className="win block">
         <div className="between">
           <span>Calories eaten</span>
-          <span className="figure">{formatNumber(eaten)} / {formatNumber(GOALS.calorie_goal)}</span>
+          <span className="figure">{formatNumber(eaten)} / {formatNumber(goals.calorie_goal)}</span>
         </div>
-        <ProgressBar value={eaten} max={GOALS.calorie_goal} />
+        <ProgressBar value={eaten} max={goals.calorie_goal} />
       </Link>
       <Link to="/workout" className="win block between">
-        <span>{rest ? 'Next: Pull Day tomorrow' : 'Push Day · 2 exercises planned'}</span>
+        <span>{rest ? 'Browse exercises' : `${dayLabel(todayPlan)} workout`}</span>
         <span className="link">View ›</span>
       </Link>
     </>

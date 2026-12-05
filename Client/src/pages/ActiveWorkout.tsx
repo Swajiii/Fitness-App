@@ -24,7 +24,7 @@ function ActiveWorkout() {
       <>
         <PageHeader title="Workout" back="/workout" />
         <p className="muted">No workout in progress.</p>
-        <button type="button" className="btn primary wide" onClick={workout.startWorkout}>Start Push Day</button>
+        <button type="button" className="btn primary wide" onClick={workout.startWorkout}>Start empty workout</button>
       </>
     )
   }
@@ -34,6 +34,7 @@ function ActiveWorkout() {
       <PageHeader title={active.name} back="/workout">
         <Timer since={active.startedAt} />
       </PageHeader>
+      {active.exercises.length === 0 && <p className="muted empty">No exercises yet. Add your first one below.</p>}
       {active.exercises.map((draft, i) => {
         const exercise = exercises.find((e) => e.id === draft.exercise_id)!
         const records = recordsFor(sessionsFor(exercise.id, workouts, logs))

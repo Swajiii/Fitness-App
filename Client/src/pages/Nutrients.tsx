@@ -6,10 +6,10 @@ import ProgressBar from '../components/ProgressBar.tsx'
 import { useAppState } from '../data/appState.ts'
 import { dateLabel, readDateKey, todayKey } from '../data/dates.ts'
 import { MICRO_GROUPS, microTotal, totalOf } from '../data/nutrition.ts'
-import { GOALS, SAMPLE_BURNED_TODAY } from '../data/sampleData.ts'
+import { SAMPLE_BURNED_TODAY } from '../data/sampleData.ts'
 
 function Nutrients() {
-  const { entries } = useAppState()
+  const { entries, goals } = useAppState()
   const [params] = useSearchParams()
   const date = readDateKey(params.get('date'))
   const day = entries.filter((e) => e.date === date)
@@ -19,7 +19,7 @@ function Nutrients() {
       <PageHeader title="Nutrients" back={`/food?date=${date}`}>
         <span className="small muted">{dateLabel(date)}</span>
       </PageHeader>
-      <EnergyRings consumed={totalOf(day, 'calories')} burned={date === todayKey() ? SAMPLE_BURNED_TODAY : 0} target={GOALS.calorie_goal} />
+      <EnergyRings consumed={totalOf(day, 'calories')} burned={date === todayKey() ? SAMPLE_BURNED_TODAY : 0} target={goals.calorie_goal} />
       <MacroBars entries={day} />
       {MICRO_GROUPS.map((group) => (
         <div key={group.title} className="win">

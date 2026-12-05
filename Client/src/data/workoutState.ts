@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ActiveWorkout, DraftSet, Exercise, ExerciseLog, Workout } from './workoutTypes.ts'
+import type { ActiveWorkout, DraftSet, Exercise, ExerciseLog, Routine, Workout } from './workoutTypes.ts'
 
 export type WorkoutState = {
   exercises: Exercise[]
@@ -8,9 +8,12 @@ export type WorkoutState = {
   oneRepMaxes: Record<string, number>
   saveOneRepMax: (exerciseId: string, weight: number) => void
 
-  note: string
-  setNote: (note: string) => void
-  saveNote: () => boolean
+  createExercise: (name: string, muscle: string) => string | null // the new id
+
+  routines: Routine[]
+  saveRoutine: (routine: Omit<Routine, 'id'> & { id?: string }) => void
+  deleteRoutine: (id: string) => void
+  startRoutine: (id: string) => boolean
 
   active: ActiveWorkout | null
   startWorkout: () => void

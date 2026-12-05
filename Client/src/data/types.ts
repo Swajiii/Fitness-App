@@ -48,12 +48,13 @@ export type Stat = (typeof STATS)[number]
 export type Quest = {
   id: string
   name: string
-  source: 'system' | 'custom'
+  source: 'system' | 'custom' | 'penalty'
   stat: Stat
   xp: number
   done: boolean
 }
 
-export type GoalMode = 'self' | 'system' | 'hybrid'
-export type DayType = 'train' | 'rest' | 'missed'
+export type GoalMode = 'custom' | 'system' | 'hybrid'
+export type WeightGoal = 'cut' | 'maintain' | 'bulk'
+export type Split = string[] // what each weekday trains, Sunday first
 export type Progress = { level: number; xp: number; streak: number }

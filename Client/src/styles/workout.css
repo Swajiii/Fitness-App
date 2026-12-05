@@ -31,19 +31,38 @@
   color: var(--good);
 }
 
-.caution-text {
-  color: var(--warn);
+.btn.small {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
-textarea {
-  width: 100%;
-  min-height: 150px;
-  padding: 10px;
-  line-height: 1.7;
-  resize: vertical;
-  background: #090d1f;
+.btn:disabled {
+  color: var(--muted);
+  background: var(--raised);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  cursor: default;
+}
+
+.spaced-top {
+  margin-top: 12px;
+}
+
+.btn.wide.spaced-bottom {
+  margin: 0 0 10px;
+}
+
+.day-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.day-row label {
+  margin: 0;
 }
 
 button.item:last-child,

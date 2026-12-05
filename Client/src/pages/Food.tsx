@@ -4,11 +4,11 @@ import MacroBars from '../components/MacroBars.tsx'
 import { useAppState } from '../data/appState.ts'
 import { dateLabel, readDateKey, shiftDate, todayKey } from '../data/dates.ts'
 import { entryCalories, findFood, formatNumber, totalOf } from '../data/nutrition.ts'
-import { GOALS, SAMPLE_BURNED_TODAY } from '../data/sampleData.ts'
+import { SAMPLE_BURNED_TODAY } from '../data/sampleData.ts'
 import { MEALS } from '../data/types.ts'
 
 function Food() {
-  const { entries, removeEntry } = useAppState()
+  const { entries, removeEntry, goals } = useAppState()
   const [params, setParams] = useSearchParams()
   const date = readDateKey(params.get('date'))
   const isToday = date === todayKey()
@@ -26,7 +26,7 @@ function Food() {
         </div>
       </header>
 
-      <EnergyRings consumed={totalOf(day, 'calories')} burned={isToday ? SAMPLE_BURNED_TODAY : 0} target={GOALS.calorie_goal} />
+      <EnergyRings consumed={totalOf(day, 'calories')} burned={isToday ? SAMPLE_BURNED_TODAY : 0} target={goals.calorie_goal} />
       <MacroBars entries={day}>
         <Link to={`/food/nutrients?date=${date}`} className="link">Full nutrient report ›</Link>
       </MacroBars>

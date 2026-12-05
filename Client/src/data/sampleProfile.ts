@@ -8,6 +8,5 @@ export const SAMPLE_PROFILE = {
     { stat: 'VIT', value: 28, about: 'Food and water' },
     { stat: 'DIS', value: 41, about: 'Consistency' },
   ],
-  restDaysAgo: [4, 11, 18, 25],
-  missedDaysAgo: 13,
+  missedDaysAgo: [1, 13],
 }

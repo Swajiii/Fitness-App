@@ -22,6 +22,6 @@ export function recordsFor(sessions: Session[]) {
   return { max, last: all[all.length - 1], estimatedMax: Math.max(...all.map(estimate)) }
 }
 
-export const volumeOf = (sets: LoggedSet[]) => sets.reduce((sum, s) => sum + s.weight * s.reps, 0)
+export const countOf = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export const weightLabel = (weight: number) => (weight ? `${weight} lb` : 'Bodyweight')

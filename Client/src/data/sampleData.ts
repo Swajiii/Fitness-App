@@ -1,7 +1,7 @@
 // Sample data used until the app is connected to the backend
 import { todayKey } from './dates.ts'
-import { SYSTEM_PLAN } from './progression.ts'
-import type { Food, FoodEntry, Goals, Meal, Progress, Quest } from './types.ts'
+import { SPLIT_PRESETS } from './plan.ts'
+import type { Food, FoodEntry, Meal, Progress, Quest, Split, WeightGoal } from './types.ts'
 
 const food = (
   id: string, name: string, serving_label: string, serving_grams: number,
@@ -31,11 +31,18 @@ export const SAMPLE_ENTRIES: FoodEntry[] = [
   entry('almonds', 'Snacks'),
 ]
 
-export const GOALS: Goals = { calorie_goal: 2600, protein_goal: 160, carb_goal: 300, fat_goal: 80 }
 export const SAMPLE_BURNED_TODAY = 420
 export const SAMPLE_PROGRESS: Progress = { level: 14, xp: 1710, streak: 12 }
+export const SAMPLE_SPLIT: Split = SPLIT_PRESETS[0].days
+export const SAMPLE_WEIGHT_GOAL: WeightGoal = 'maintain'
 
-export const SAMPLE_QUESTS: Quest[] = [
-  ...SYSTEM_PLAN.map((q, i): Quest => ({ ...q, id: `system-${i}`, source: 'system', done: i === 2 })),
-  { id: 'custom-steps', name: 'Walk 8,000 steps', source: 'custom', stat: 'END', xp: 30, done: false },
+export const SAMPLE_CUSTOM_QUESTS: Omit<Quest, 'done'>[] = [
+  { id: 'custom-steps', name: 'Walk 8,000 steps', source: 'custom', stat: 'END', xp: 30 },
+]
+export const SAMPLE_DONE_IDS = ['system-water']
+
+// How yesterday's quests ended. One miss, so today has a penalty quest.
+export const SAMPLE_YESTERDAY = [
+  { name: 'Drink 3 L of water', done: true },
+  { name: 'Walk 8,000 steps', done: false },
 ]

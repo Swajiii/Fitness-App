@@ -1,5 +1,5 @@
 // Placeholder progression rules. Tune the numbers here.
-import type { Progress, Quest } from './types.ts'
+import type { Progress } from './types.ts'
 
 export const CUSTOM_QUEST_XP = 30
 
@@ -33,13 +33,3 @@ export function applyXp(progress: Progress, amount: number): Progress {
   }
   return { ...progress, level, xp: Math.max(0, xp) }
 }
-
-// Finishing a Push Day workout completes this quest
-export const PUSH_DAY_QUEST = 'Finish your Push Day workout'
-
-// Fixed sample plan until the real generation rules are decided
-export const SYSTEM_PLAN: Omit<Quest, 'id' | 'done' | 'source'>[] = [
-  { name: PUSH_DAY_QUEST, stat: 'STR', xp: 60 },
-  { name: 'Eat 160 g of protein', stat: 'VIT', xp: 40 },
-  { name: 'Drink 3 L of water', stat: 'VIT', xp: 20 },
-]

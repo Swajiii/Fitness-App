@@ -1,17 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { useAppState } from './appState.ts'
 import { todayKey } from './dates.ts'
-import { parseNote } from './noteParser.ts'
-import { PUSH_DAY_QUEST } from './progression.ts'
+import { REST, WORKOUT_QUEST } from './plan.ts'
 import { recordsFor, sessionsFor } from './records.ts'
-import { PUSH_DAY_PLAN, SAMPLE_EXERCISES, SAMPLE_LOGS, SAMPLE_ONE_REP_MAXES, SAMPLE_WORKOUTS } from './sampleWorkouts.ts'
+import { SAMPLE_EXERCISES, SAMPLE_LOGS, SAMPLE_ONE_REP_MAXES, SAMPLE_WORKOUTS } from './sampleWorkouts.ts'
 import { WorkoutContext, type WorkoutState } from './workoutState.ts'
 import {
   MAX_REPS, MAX_SETS, MAX_WEIGHT,
-  type ActiveWorkout, type DraftExercise, type DraftSet, type Exercise, type ExerciseLog, type LoggedSet,
+  type ActiveWorkout, type DraftExercise, type DraftSet, type ExerciseLog, type LoggedSet, type Routine,
 } from './workoutTypes.ts'
-
-const SAMPLE_NOTE = 'bench 135x8, 155x5\nincline db press 55x10, 55x9\ncable fly 30 x 12 x 3'
 
 // Returns null when the typed values can't be saved. A blank weight means bodyweight.
 function readSet({ weight, reps }: DraftSet): LoggedSet | null {
@@ -23,12 +20,12 @@ function readSet({ weight, reps }: DraftSet): LoggedSet | null {
 
 // Holds workouts in memory, so they reset on refresh
 function WorkoutProvider({ children }: { children: ReactNode }) {
-  const { activeQuests, toggleQuest, showMoment, showToast } = useAppState()
+  const { activeQuests, todayPlan, toggleQuest, showMoment, showToast } = useAppState()
   const [exercises, setExercises] = useState(SAMPLE_EXERCISES)
   const [workouts, setWorkouts] = useState(SAMPLE_WORKOUTS)
   const [logs, setLogs] = useState(SAMPLE_LOGS)
   const [oneRepMaxes, setOneRepMaxes] = useState(SAMPLE_ONE_REP_MAXES)
-  const [note, setNote] = useState(SAMPLE_NOTE)
+  const [routines, setRoutines] = useState<Routine[]>([])
   const [active, setActive] = useState<ActiveWorkout | null>(null)
 
   // New exercises start with the weight and reps from last time
@@ -41,6 +38,8 @@ function WorkoutProvider({ children }: { children: ReactNode }) {
     }))
     return { exercise_id: exerciseId, sets, celebrated: 0 }
   }
+
+  const defaultName = todayPlan === REST ? 'Workout' : `${todayPlan} workout`
 
   const newWorkout = (name: string, ids: string[]): ActiveWorkout => ({
     name,
@@ -99,31 +98,35 @@ function WorkoutProvider({ children }: { children: ReactNode }) {
     save(active.name, entries)
     setActive(null)
     showToast('Workout saved')
-    const quest = activeQuests.find((q) => q.name === PUSH_DAY_QUEST && !q.done)
-    if (quest && active.name === 'Push Day') toggleQuest(quest.id)
+    // Any finished workout counts on a training day
+    if (activeQuests.some((q) => q.id === WORKOUT_QUEST && !q.done)) toggleQuest(WORKOUT_QUEST)
     return true
   }
 
-  function saveNote() {
-    const lines = parseNote(note, exercises).filter((l) => l.ok)
-    if (lines.length === 0) {
-      showToast('Add at least one line that can be read')
+  function createExercise(name: string, muscle: string) {
+    const clean = name.trim()
+    if (!clean) {
+      showToast('Type an exercise name first')
+      return null
+    }
+    if (exercises.some((e) => e.name.toLowerCase() === clean.toLowerCase())) {
+      showToast('That exercise is already in the list')
+      return null
+    }
+    const id = crypto.randomUUID()
+    setExercises((list) => [...list, { id, name: clean, primary_muscle: muscle, is_custom: true }])
+    return id
+  }
+
+  // Never replaces a workout already in progress
+  function startRoutine(id: string) {
+    const routine = routines.find((r) => r.id === id)
+    if (!routine) return false
+    if (active) {
+      showToast('Finish or discard your current workout first')
       return false
     }
-    const created: Exercise[] = []
-    const entries = new Map<string, LoggedSet[]>()
-    for (const line of lines) {
-      let id = line.exerciseId ?? created.find((e) => e.name === line.name)?.id
-      if (!id) {
-        id = crypto.randomUUID()
-        created.push({ id, name: line.name, primary_muscle: 'Custom', is_custom: true })
-      }
-      entries.set(id, [...(entries.get(id) ?? []), ...line.sets])
-    }
-    setExercises((list) => [...list, ...created])
-    save('Workout note', [...entries].map(([exercise_id, sets]) => ({ exercise_id, sets })))
-    setNote('')
-    showToast(`Saved ${entries.size} ${entries.size === 1 ? 'exercise' : 'exercises'}`)
+    setActive(newWorkout(routine.name, routine.exercise_ids))
     return true
   }
 
@@ -133,16 +136,21 @@ function WorkoutProvider({ children }: { children: ReactNode }) {
     logs,
     oneRepMaxes,
     saveOneRepMax: (id, weight) => setOneRepMaxes((all) => ({ ...all, [id]: weight })),
-    note,
-    setNote,
-    saveNote,
+    createExercise,
+    routines,
+    saveRoutine: ({ id, ...routine }) =>
+      setRoutines((list) =>
+        id ? list.map((r) => (r.id === id ? { ...routine, id } : r)) : [...list, { ...routine, id: crypto.randomUUID() }],
+      ),
+    deleteRoutine: (id) => setRoutines((list) => list.filter((r) => r.id !== id)),
+    startRoutine,
     active,
-    startWorkout: () => setActive((a) => a ?? newWorkout('Push Day', PUSH_DAY_PLAN)),
+    startWorkout: () => setActive((a) => a ?? newWorkout(defaultName, [])),
     discardWorkout: () => setActive(null),
     finishWorkout,
     addExercise: (id) => {
       if (active?.exercises.some((e) => e.exercise_id === id)) return showToast('Already in this workout')
-      setActive(active ? { ...active, exercises: [...active.exercises, draftFor(id)] } : newWorkout('Workout', [id]))
+      setActive((a) => (a ? { ...a, exercises: [...a.exercises, draftFor(id)] } : newWorkout(defaultName, [id])))
     },
     addSet: (index) =>
       updateExercise(index, (e) =>

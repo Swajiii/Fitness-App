@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { DayType, FoodEntry, GoalMode, Progress, Quest, Stat } from './types.ts'
+import type { FoodEntry, GoalMode, Goals, Progress, Quest, Split, Stat, WeightGoal } from './types.ts'
 
 export type Moment = { kicker: string; title: string; text: string }
 
@@ -8,8 +8,18 @@ export type AppState = {
   addEntry: (entry: Omit<FoodEntry, 'id'>) => void
   removeEntry: (id: string) => void
 
-  quests: Quest[] // every quest
-  activeQuests: Quest[] // the ones the current goal mode uses
+  split: Split
+  setSplit: (split: Split) => void
+  weightGoal: WeightGoal
+  setWeightGoal: (goal: WeightGoal) => void
+  goals: Goals // nutrition targets for the weight goal
+  todayPlan: string // what the split says for today
+
+  activeQuests: Quest[] // today's quests for the current goal mode, penalty first
+  systemQuests: Quest[]
+  customQuests: Quest[]
+  missed: string[] // quests missed yesterday
+  hiddenCount: number
   goalMode: GoalMode
   setGoalMode: (mode: GoalMode) => void
   toggleQuest: (id: string) => void
@@ -18,9 +28,6 @@ export type AppState = {
   restorePlan: () => void
 
   progress: Progress
-  dayType: DayType
-  setDayType: (day: DayType) => void
-  completeRecovery: () => void
 
   moment: Moment | null
   showMoment: (moment: Moment) => void

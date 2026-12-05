@@ -19,7 +19,7 @@ export const SAMPLE_EXERCISES: Exercise[] = [
   exercise('lateral', 'Lateral Raise', 'Shoulders'),
   exercise('curl', 'Barbell Curl', 'Arms'),
   exercise('pushdown', 'Triceps Pushdown', 'Arms'),
-  exercise('zercher', 'Zercher Carry', 'Custom', true),
+  exercise('zercher', 'Zercher Carry', 'Other', true),
 ]
 
 // [days ago, workout name, [exercise id, [weight, reps][]][]]
@@ -50,4 +50,3 @@ export const SAMPLE_LOGS: ExerciseLog[] = HISTORY.flatMap(([ago, , exercises]) =
 )
 
 export const SAMPLE_ONE_REP_MAXES: Record<string, number> = { bench: 195 } // NEW
-export const PUSH_DAY_PLAN = ['bench', 'ohp']

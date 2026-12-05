@@ -23,7 +23,7 @@ function RecordCard({ title, set }: { title: string; set: SetRecord }) {
 function ExerciseRecords() {
   const { exerciseId = '' } = useParams()
   const [params] = useSearchParams()
-  const { exercises, workouts, logs, oneRepMaxes, saveOneRepMax } = useWorkout()
+  const { exercises, workouts, logs, oneRepMaxes, saveOneRepMax, active, addExercise } = useWorkout()
   const { showToast } = useAppState()
   const [showMax, setShowMax] = useState(false)
   const [entry, setEntry] = useState('')
@@ -33,6 +33,14 @@ function ExerciseRecords() {
   const sessions = sessionsFor(exerciseId, workouts, logs)
   const records = recordsFor(sessions)
   const tested = oneRepMaxes[exerciseId]
+  const added = active?.exercises.some((e) => e.exercise_id === exerciseId)
+  const from = params.get('from')
+  const back = from === 'active' ? '/workout/active' : workouts.some((w) => w.id === from) ? `/workout/history/${from}` : '/workout'
+
+  function add() {
+    addExercise(exerciseId)
+    showToast('Added to your workout')
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -45,19 +53,23 @@ function ExerciseRecords() {
 
   return (
     <>
-      <PageHeader title={exercise.name} back={params.get('from') === 'active' ? '/workout/active' : '/workout'} />
+      <PageHeader title={exercise.name} back={back} />
       <div className="chips">
         <span className={exercise.is_custom ? 'tag custom' : 'tag'}>{exercise.is_custom ? 'Custom exercise' : exercise.primary_muscle}</span>
       </div>
 
       {records ? (
         <div className="pair">
-          <RecordCard title="Max weight" set={records.max} />
-          <RecordCard title="Last weight" set={records.last} />
+          <RecordCard title="All-time max" set={records.max} />
+          <RecordCard title="Last time" set={records.last} />
         </div>
       ) : (
         <p className="muted empty">No sets logged yet.</p>
       )}
+
+      <button type="button" className="btn primary wide spaced-bottom" disabled={added} onClick={add}>
+        {added ? 'In your current workout' : 'Add to current workout'}
+      </button>
 
       <div className="win">
         <div className="between">

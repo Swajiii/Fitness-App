@@ -18,6 +18,8 @@ export function shiftDate(key: string, days: number) {
   return toDateKey(date)
 }
 
+export const weekdayOf = (key: string) => fromKey(key).getDay() // 0 is Sunday
+
 export const shortDate = (key: string) =>
   fromKey(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
