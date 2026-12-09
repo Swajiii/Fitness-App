@@ -1,0 +1,17 @@
+/* Sign in and create account */
+.auth {
+  padding-top: 40px;
+}
+
+.auth .hero h1 {
+  margin-bottom: 4px;
+}
+
+.form-error {
+  margin-top: 10px;
+  color: var(--warn);
+}
+
+.center {
+  text-align: center;
+}

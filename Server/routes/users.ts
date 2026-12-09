@@ -12,12 +12,14 @@ import type { extRequest } from '../../definitions.ts';
 //import { randomUUID } from 'node:crypto'
 
 //login
-router.get('/users/login', async (req: Request, res: Response) => {
+router.post('/users/login', async (req: Request, res: Response) => {
     const { email, password } = req.body
     try {
     const user = await prisma.users.findUnique({
         where: {
             email: email
+        }, omit: {
+            password: true
         }
     })
     if (!user) {
@@ -27,6 +29,8 @@ router.get('/users/login', async (req: Request, res: Response) => {
     if (passwordMatch) {
         const token = generateToken(user.id, res)
         res.status(200).json({message: 'Login successful', data: user, token: token})
+    } else {
+        return res.status(401).json({error: 'Invalid credentials'})
     } 
     } catch (error) {
         console.error(error)

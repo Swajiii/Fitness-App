@@ -1,7 +1,9 @@
 // Training split, body weight goal and the quests built from them. Placeholder numbers, tune them here.
 import { weekdayOf } from './dates.ts'
-import { formatNumber } from './nutrition.ts'
 import type { Goals, Quest, Split, WeightGoal } from './types.ts'
+
+// Not imported from nutrition.ts, which would loop back here through sampleData.ts
+const thousands = (n: number) => n.toLocaleString('en-US')
 
 export const REST = 'Rest'
 export const DAY_OPTIONS = [REST, 'Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full body', 'Chest', 'Back', 'Shoulders', 'Arms', 'Cardio']
@@ -39,9 +41,9 @@ export const PENALTY_QUEST = 'penalty'
 export function systemQuests(day: string, goal: WeightGoal): Omit<Quest, 'done'>[] {
   const { calorie_goal, protein_goal } = NUTRITION[goal]
   const calories = {
-    cut: `Stay at or under ${formatNumber(calorie_goal)} calories`,
-    maintain: `Eat within 100 of ${formatNumber(calorie_goal)} calories`,
-    bulk: `Eat at least ${formatNumber(calorie_goal)} calories`,
+    cut: `Stay at or under ${thousands(calorie_goal)} calories`,
+    maintain: `Eat within 100 of ${thousands(calorie_goal)} calories`,
+    bulk: `Eat at least ${thousands(calorie_goal)} calories`,
   }[goal]
   const quest = (id: string, name: string, stat: Quest['stat'], xp: number) =>
     ({ id, name, stat, xp, source: 'system' as const })

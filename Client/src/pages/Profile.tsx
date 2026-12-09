@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import ProgressBar from '../components/ProgressBar.tsx'
 import { useAppState } from '../data/appState.ts'
+import { useAuth } from '../data/authState.ts'
 import { shiftDate, shortDate, todayKey } from '../data/dates.ts'
 import { planFor, REST, splitPreset, WEEKDAYS, WEIGHT_GOALS } from '../data/plan.ts'
 import { rankFor, xpForLevel } from '../data/progression.ts'
@@ -20,6 +21,7 @@ function dayStatus(ago: number, plan: string) {
 
 function Profile() {
   const { progress, split, weightGoal } = useAppState()
+  const { user, signOut } = useAuth()
   const rank = rankFor(progress.level)
   const days = Array.from({ length: 28 }, (_, i) => 27 - i)
 
@@ -34,8 +36,8 @@ function Profile() {
         <div className="row">
           <div className="rank" role="img" aria-label={`Rank ${rank}`}>{rank}</div>
           <div className="grow">
-            <h3>{SAMPLE_PROFILE.name}</h3>
-            <p className="small muted">Level {progress.level} · Title: Iron Initiate</p>
+            <h3>{user?.name}</h3>
+            <p className="small muted">@{user?.username} · Level {progress.level} · Iron Initiate</p>
             <ProgressBar value={progress.xp} max={xpForLevel(progress.level)} />
           </div>
         </div>
@@ -103,6 +105,7 @@ function Profile() {
           <p className="small">{item.text}</p>
         </div>
       ))}
+      <button type="button" className="btn wide" onClick={signOut}>Sign out</button>
     </>
   )
 }
