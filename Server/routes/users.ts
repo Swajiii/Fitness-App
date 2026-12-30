@@ -11,15 +11,13 @@ import { supabase } from '../db.ts'
 import type { extRequest } from '../../definitions.ts';
 //import { randomUUID } from 'node:crypto'
 
-//login
+//sign in
 router.post('/users/login', async (req: Request, res: Response) => {
     const { email, password } = req.body
     try {
     const user = await prisma.users.findUnique({
         where: {
             email: email
-        }, omit: {
-            password: true
         }
     })
     if (!user) {
@@ -28,7 +26,8 @@ router.post('/users/login', async (req: Request, res: Response) => {
     const passwordMatch = await bcrypt.compare(password, user.password) 
     if (passwordMatch) {
         const token = generateToken(user.id, res)
-        res.status(200).json({message: 'Login successful', data: user, token: token})
+        const { password: _, ...safeUser } = user;
+        res.status(200).json({message: 'Login successful', data: safeUser, token: token})
     } else {
         return res.status(401).json({error: 'Invalid credentials'})
     } 
@@ -38,9 +37,9 @@ router.post('/users/login', async (req: Request, res: Response) => {
     }
 })
 
-//Register 
+//sign up 
 router.post('/users/register', async (req : Request, res : Response) => {
-    const { userId, email, password, name, username, number, birthday } = req.body
+    const { email, password, name, username, number, birthday } = req.body
     const userExists = await prisma.users.findUnique({
         where: {email: email}
     })
@@ -62,7 +61,7 @@ router.post('/users/register', async (req : Request, res : Response) => {
         }, 
 
     })
-    const token = generateToken(userId, res)
+    const token = generateToken(result.id, res)
     const { password: _, ...safeUser } = result
     return res.status(201).json({message: 'User created successfully', data: safeUser, token: token})
 } catch (error) {

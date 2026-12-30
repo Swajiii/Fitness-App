@@ -15,7 +15,6 @@ function SignIn() {
     setBusy(true)
     setError('')
     const failure = await signIn(email.trim(), password)
-    // On success the screen is replaced, so only a failure needs the form back
     if (failure) {
       setError(failure)
       setBusy(false)

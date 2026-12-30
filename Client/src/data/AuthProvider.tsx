@@ -4,7 +4,6 @@ import { AuthContext, type AuthState, type SignUpFields, type User } from './aut
 
 type Session = { token: string; data: User }
 
-// Keeps who is signed in. A saved token is checked with the server when the app opens.
 function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [status, setStatus] = useState<AuthState['status']>(getToken() ? 'loading' : 'out')
@@ -18,7 +17,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('in')
       })
       .catch((error) => {
-        if (error instanceof DOMException) return // cancelled, the effect is running again
+        if (error instanceof DOMException) return 
         if (error instanceof ApiError && error.status === 401) clearToken()
         setStatus('out')
       })
@@ -47,7 +46,6 @@ function AuthProvider({ children }: { children: ReactNode }) {
     signUp: ({ number, ...fields }: SignUpFields) =>
       submit('/users/register', { ...fields, ...(number.trim() ? { number: number.trim() } : {}) }),
     signOut: async () => {
-      // Ending the session on the server is best effort. This device signs out either way.
       await api('/users/logout', { method: 'POST' }).catch(() => undefined)
       clearToken()
       setUser(null)
